@@ -39,11 +39,27 @@ type EntriesSheetsConfig = Entries<SpreadsheetsArrayConfig>;
 
 type EntrieSheetConfig = GetFirstType<EntriesSheetsConfig>;
 
+function isRangeParseError(error: unknown): boolean {
+    return error instanceof Error && error.message.includes("Unable to parse range:");
+}
+
 export async function getGoogleSheetsDataArr(spreadsheets: SpreadsheetsArrayConfig) {
     const sheets: sheets_v4.Sheets = await getAuthedSheets();
     const entries: EntriesSheetsConfig = Object.entries(spreadsheets);
     const results = await Promise.all(
-        entries.map(([_, config]: EntrieSheetConfig) => sheets.spreadsheets.values.get(config))
+        entries.map(async ([key, config]: EntrieSheetConfig) => {
+            try {
+                const result = await sheets.spreadsheets.values.get(config);
+                return [key, result.data.values ?? []] as const;
+            } catch (error) {
+                if (config.fallback !== undefined && isRangeParseError(error)) {
+                    console.warn(`Unable to parse Google Sheets range for "${key}"; using fallback data.`);
+                    return [key, config.fallback] as const;
+                }
+
+                throw error;
+            }
+        })
     );
-    return Object.fromEntries(entries.map(([key]: EntrieSheetConfig, i: number) => [key, results[i]?.data?.values ?? []]));
+    return Object.fromEntries(results);
 }

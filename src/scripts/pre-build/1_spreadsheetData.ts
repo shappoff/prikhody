@@ -14,6 +14,7 @@ import {
 export interface SpreadsheetConfig {
   spreadsheetId: string;
   range: string;
+  fallback?: any[][];
 }
 
 export type SpreadsheetsArrayConfig = Record<string, SpreadsheetConfig>;
@@ -3404,7 +3405,8 @@ const spreadsheetsConfig: SpreadsheetsArrayConfig = {
     },
     stat333: {
         spreadsheetId: process.env.TABLE_STAT333 as string,
-        range: 'Опись 333-9!A3:J'
+        range: "'Опись 333-9'!A3:J",
+        fallback: [],
     },
     prikhodyMain: {
         spreadsheetId: process.env.TABLE_PRIKHODY_MAIN as string,
