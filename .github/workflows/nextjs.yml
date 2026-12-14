@@ -9,6 +9,10 @@ on:
   push:
     branches: ["main"]
 
+  # Rebuild and deploy weekly during a low-traffic UTC period, away from the top of the hour
+  schedule:
+    - cron: "37 6 * * 2"
+
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
 
